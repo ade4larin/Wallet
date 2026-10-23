@@ -1,0 +1,37 @@
+# Wallet Rules
+
+Non-negotiable. If code breaks one, the code is wrong.
+
+## Money
+1. Money is `long` in kobo (₦1,500.50 = `150050`). Never `double`, `float` or `decimal`.
+2. Amounts must be greater than 50.
+
+## Ledger
+3. Every money movement is ONE transaction with ledger entries whose debits and credits sum to zero.
+4. Ledger entries are never updated or deleted. Corrections are new transactions (e.g. reversals).
+5. `Account.Balance` is a cache. Ledger entries are the source of truth.
+6. Funding moves money from a `SYSTEM_FLOAT` account to the user. Money is never created from nothing.
+
+## Safety
+7. Balances change only inside a DB transaction.
+8. Lock both accounts with `SELECT ... FOR UPDATE`, in ascending id order.
+9. Check the balance AFTER locking, inside the transaction.
+10. Every transfer needs an idempotency key (unique DB index). Same key returns the original result.
+11. A user account can never go below zero (service check + DB `CHECK`).
+12. No self-transfers.
+
+## Security
+13. Transaction PIN is separate from the password. Both are hashed.
+14. PIN locks after 5 failed attempts.
+15. Current user id comes from the JWT, never from the request body.
+
+## Code structure
+16. Controllers are thin: validate input, call a service, return the response.
+17. All money logic lives in `Services/`. Nothing else touches balances.
+18. Business failures are typed exceptions (e.g. `InsufficientFundsException`), mapped to HTTP codes in one place.
+
+## Tests that must pass
+- 100 concurrent transfers from one account never overdraw it.
+- Same idempotency key sent 10 times creates 1 transaction.
+- Simultaneous A->B and B->A do not deadlock.
+- Total money in the system is unchanged after any sequence of operations.
