@@ -4,7 +4,7 @@ Non-negotiable. If code breaks one, the code is wrong.
 
 ## Money
 1. Money is `long` in kobo (₦1,500.50 = `150050`). Never `double`, `float` or `decimal`.
-2. Amounts must be greater than 50.
+2. Amounts are whole kobo. Transfers must be between 5,000 (₦50) and 100,000,000 (₦1,000,000) inclusive.
 
 ## Ledger
 3. Every money movement is ONE transaction with ledger entries whose debits and credits sum to zero.
@@ -22,13 +22,22 @@ Non-negotiable. If code breaks one, the code is wrong.
 
 ## Security
 13. Transaction PIN is separate from the password. Both are hashed.
-14. PIN locks after 5 failed attempts.
-15. Current user id comes from the JWT, never from the request body.
+14. The PIN locks for 30 minutes after 5 failed attempts. The error message states the remaining time. A successful PIN entry resets the counter.
+15. Password reset uses a one-time token that expires after 10 minutes. Tokens are stored hashed and can be used once. No real emails are sent; in development the token is logged to the console.
+16. Current user id comes from the JWT, never from the request body.
 
 ## Code structure
-16. Controllers are thin: validate input, call a service, return the response.
-17. All money logic lives in `Services/`. Nothing else touches balances.
-18. Business failures are typed exceptions (e.g. `InsufficientFundsException`), mapped to HTTP codes in one place.
+17. Controllers are thin: validate input, call a service, return the response.
+18. All money logic lives in `Services/`. Nothing else touches balances.
+19. Business failures are typed exceptions (e.g. `InsufficientFundsException`), mapped to HTTP codes in one place.
+20. Limits and fixed values (transfer min/max, lockout attempts, lockout minutes, token expiry) are named constants, never repeated literals.
+
+## Input validation
+21. Validate every request on the server, whatever the frontend does. Use DataAnnotations on request DTOs (`[Required]`, `[EmailAddress]`, `[StringLength]`, `[RegularExpression]`).
+22. Registration: email must be valid and unique, username 3-20 characters and unique, password at least 8 characters.
+23. Transaction PIN must be exactly 4 digits.
+24. Account numbers must be exactly 10 digits. Transfer amounts must be within the limits of rule 2.
+25. Invalid input returns 400 with clear error messages. Never trust the request, and never return a 500 for bad input.
 
 ## Tests that must pass
 - 100 concurrent transfers from one account never overdraw it.
