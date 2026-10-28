@@ -6,8 +6,11 @@ C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Wallet.deps.json
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Wallet.runtimeconfig.json
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Wallet.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Wallet.pdb
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\BCrypt-Net-Next.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Humanizer.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.Build.Framework.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.CodeAnalysis.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.CodeAnalysis.CSharp.dll
@@ -20,6 +23,12 @@ C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.EntityFramewo
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Design.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Relational.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.Extensions.DependencyModel.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.OpenApi.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Microsoft.VisualStudio.SolutionPersistence.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\Mono.TextTemplating.dll
@@ -32,6 +41,7 @@ C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\System.Composition.Conv
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\System.Composition.Hosting.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\System.Composition.Runtime.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\System.Composition.TypedParts.dll
+C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\cs\Microsoft.CodeAnalysis.resources.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\de\Microsoft.CodeAnalysis.resources.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\es\Microsoft.CodeAnalysis.resources.dll
@@ -120,4 +130,3 @@ C:\Users\hazeo\Desktop\Projects\Wallet\obj\Debug\net10.0\refint\Wallet.dll
 C:\Users\hazeo\Desktop\Projects\Wallet\obj\Debug\net10.0\Wallet.pdb
 C:\Users\hazeo\Desktop\Projects\Wallet\obj\Debug\net10.0\Wallet.genruntimeconfig.cache
 C:\Users\hazeo\Desktop\Projects\Wallet\obj\Debug\net10.0\ref\Wallet.dll
-C:\Users\hazeo\Desktop\Projects\Wallet\bin\Debug\net10.0\BCrypt-Net-Next.dll

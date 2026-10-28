@@ -7,7 +7,7 @@ using Wallet.Exceptions;
 
 namespace Wallet.Services;
 
-public sealed class AuthService(WalletDbContext db) : IAuthService
+public sealed class AuthService(WalletDbContext db, ITokenService tokenService) : IAuthService
 {
     private const int AccountNumberLength = 10;
 
@@ -46,6 +46,21 @@ public sealed class AuthService(WalletDbContext db) : IAuthService
         await db.SaveChangesAsync(cancellationToken);
 
         return new RegisterResponse(user.Username, user.Email, account.AccountNumber);
+    }
+
+    public async Task<LoginResponse> LoginAsync(
+        LoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        var user = await db.Users
+            .SingleOrDefaultAsync(candidate => candidate.Email == request.Email, cancellationToken);
+
+        if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+        {
+            throw new InvalidCredentialsException();
+        }
+
+        return tokenService.CreateAccessToken(user.Id);
     }
 
     private async Task<string> GenerateAvailableAccountNumberAsync(CancellationToken cancellationToken)

@@ -4,7 +4,7 @@ using Wallet.Exceptions;
 
 namespace Wallet.Middleware;
 
-public sealed class RegistrationExceptionHandler(ILogger<RegistrationExceptionHandler> logger) : IExceptionHandler
+public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
@@ -15,6 +15,7 @@ public sealed class RegistrationExceptionHandler(ILogger<RegistrationExceptionHa
         {
             DuplicateEmailException => (StatusCodes.Status409Conflict, "Email already registered"),
             DuplicateUsernameException => (StatusCodes.Status409Conflict, "Username already registered"),
+            InvalidCredentialsException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             _ => (0, string.Empty)
         };
 
@@ -23,7 +24,7 @@ public sealed class RegistrationExceptionHandler(ILogger<RegistrationExceptionHa
             return false;
         }
 
-        logger.LogWarning(exception, "Handled registration conflict: {Title}", title);
+        logger.LogWarning(exception, "Handled API exception: {Title}", title);
 
         httpContext.Response.StatusCode = statusCode;
         await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
