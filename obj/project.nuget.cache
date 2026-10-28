@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "TMWIsGY0Y+U=",
+  "dgSpecHash": "qpd93vHM0qg=",
   "success": true,
   "projectFilePath": "C:\\Users\\hazeo\\Desktop\\Projects\\Wallet\\Wallet.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\hazeo\\.nuget\\packages\\bcrypt.net-next\\4.2.0\\bcrypt.net-next.4.2.0.nupkg.sha512",
     "C:\\Users\\hazeo\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\hazeo\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.11\\microsoft.aspnetcore.openapi.10.0.11.nupkg.sha512",
     "C:\\Users\\hazeo\\.nuget\\packages\\microsoft.build.framework\\18.0.2\\microsoft.build.framework.18.0.2.nupkg.sha512",
