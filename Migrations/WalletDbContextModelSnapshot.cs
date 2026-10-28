@@ -276,13 +276,13 @@ namespace Wallet.Migrations
                     b.HasOne("Wallet.Entities.Account", "Account")
                         .WithMany("LedgerEntries")
                         .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Wallet.Entities.Transaction", "Transaction")
                         .WithMany("LedgerEntries")
                         .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Account");

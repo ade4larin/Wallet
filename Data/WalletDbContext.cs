@@ -97,10 +97,12 @@ public class WalletDbContext(DbContextOptions<WalletDbContext> options) : DbCont
             entity.HasIndex(entry => entry.TransactionId);
             entity.HasOne(entry => entry.Account)
                 .WithMany(account => account.LedgerEntries)
-                .HasForeignKey(entry => entry.AccountId);
+                .HasForeignKey(entry => entry.AccountId)
+                .OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(entry => entry.Transaction)
                 .WithMany(transaction => transaction.LedgerEntries)
-                .HasForeignKey(entry => entry.TransactionId);
+                .HasForeignKey(entry => entry.TransactionId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<PasswordResetToken>(entity =>
