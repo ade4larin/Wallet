@@ -25,19 +25,24 @@ Non-negotiable. If code breaks one, the code is wrong.
 14. The PIN locks for 30 minutes after 5 failed attempts. The error message states the remaining time. A successful PIN entry resets the counter.
 15. Password reset uses a one-time token that expires after 10 minutes. Tokens are stored hashed and can be used once. No real emails are sent; in development the token is logged to the console.
 16. Current user id comes from the JWT, never from the request body.
+17. Login verifies the password with BCrypt and returns a signed JWT access token. Register and login are the only public endpoints; everything else requires `[Authorize]`.
+18. The token contains the user id as the `sub` claim and expires after 60 minutes. The expiry is a named constant.
+19. The signing key is at least 32 characters, stored in user secrets, never in appsettings or git.
+20. Login failures return the same 401 message whether the email or the password was wrong.
+21. No refresh tokens for now.
 
 ## Code structure
-17. Controllers are thin: validate input, call a service, return the response.
-18. All money logic lives in `Services/`. Nothing else touches balances.
-19. Business failures are typed exceptions (e.g. `InsufficientFundsException`), mapped to HTTP codes in one place.
-20. Limits and fixed values (transfer min/max, lockout attempts, lockout minutes, token expiry) are named constants, never repeated literals.
+22. Controllers are thin: validate input, call a service, return the response.
+23. All money logic lives in `Services/`. Nothing else touches balances.
+24. Business failures are typed exceptions (e.g. `InsufficientFundsException`), mapped to HTTP codes in one place.
+25. Limits and fixed values (transfer min/max, lockout attempts, lockout minutes, token expiry) are named constants, never repeated literals.
 
 ## Input validation
-21. Validate every request on the server, whatever the frontend does. Use DataAnnotations on request DTOs (`[Required]`, `[EmailAddress]`, `[StringLength]`, `[RegularExpression]`).
-22. Registration: email must be valid and unique, username 3-20 characters and unique, password at least 8 characters.
-23. Transaction PIN must be exactly 4 digits.
-24. Account numbers must be exactly 10 digits. Transfer amounts must be within the limits of rule 2.
-25. Invalid input returns 400 with clear error messages. Never trust the request, and never return a 500 for bad input.
+26. Validate every request on the server, whatever the frontend does. Use DataAnnotations on request DTOs (`[Required]`, `[EmailAddress]`, `[StringLength]`, `[RegularExpression]`).
+27. Registration: email must be valid and unique, username 3-20 characters and unique, password at least 8 characters.
+28. Transaction PIN must be exactly 4 digits.
+29. Account numbers must be exactly 10 digits. Transfer amounts must be within the limits of rule 2.
+30. Invalid input returns 400 with clear error messages. Never trust the request, and never return a 500 for bad input.
 
 ## Tests that must pass
 - 100 concurrent transfers from one account never overdraw it.

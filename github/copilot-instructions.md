@@ -16,6 +16,7 @@ Wallet/
 ├── Data/          WalletDbContext, migrations
 ├── Dtos/          request/response records
 └── Exceptions/    typed domain exceptions
+└── Extensions/    small helpers (e.g. reading the user id from the JWT)
 ```
 
 ## Hard rules
@@ -29,9 +30,14 @@ Wallet/
 - Transfers require an `Idempotency-Key` header, backed by a unique index.
 - Get the user id from JWT claims, never from the request body.
 - The PIN locks for 30 minutes after 5 failed attempts. The error states the remaining time. A successful PIN resets the counter.
-- Password reset uses a one-time token that expires in 15 minutes, stored hashed, usable once. Don't send real emails; log the token to the console in development.
+- Password reset uses a one-time token that expires in 10 minutes, stored hashed, usable once. Don't send real emails; log the token to the console in development.
 - Validate all request DTOs on the server with DataAnnotations. Registration needs a valid unique email, a unique username (3-20 chars) and a password of at least 8 chars. The PIN is exactly 4 digits. Account numbers are exactly 10 digits. Return 400 with clear messages for invalid input, never a 500.
 - Throw typed exceptions for business failures.
+- Login verifies the password with BCrypt and returns a signed JWT access token. Register and login are the only public endpoints; everything else requires `[Authorize]`.
+- The token carries the user id as the `sub` claim and expires after 60 minutes (named constant). Read the user id from `sub` only.
+- The JWT signing key (at least 32 characters) comes from user secrets (`Jwt:Key`), never from appsettings or git. Fail at startup if it is missing or too short.
+- Login failures return the same 401 message whether the email or the password was wrong.
+- No refresh tokens for now.
 
 ## Style
 - Controllers contain no business logic and no `DbContext` access.
