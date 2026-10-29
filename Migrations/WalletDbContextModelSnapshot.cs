@@ -64,7 +64,7 @@ namespace Wallet.Migrations
 
                     b.ToTable("accounts", null, t =>
                         {
-                            t.HasCheckConstraint("CK_accounts_user_balance_nonnegative", "\"type\" <> 'User' OR balance >= 0");
+                            t.HasCheckConstraint("CK_accounts_balance_nonnegative", "balance >= 0");
                         });
                 });
 

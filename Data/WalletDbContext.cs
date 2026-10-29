@@ -36,8 +36,8 @@ public class WalletDbContext(DbContextOptions<WalletDbContext> options) : DbCont
         {
             entity.ToTable("accounts", table =>
                 table.HasCheckConstraint(
-                    "CK_accounts_user_balance_nonnegative",
-                    "\"type\" <> 'User' OR balance >= 0"));
+                    "CK_accounts_balance_nonnegative",
+                    "balance >= 0"));
             entity.HasKey(account => account.Id);
             entity.Property(account => account.Id).HasColumnName("id");
             entity.Property(account => account.UserId).HasColumnName("user_id");

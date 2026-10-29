@@ -38,6 +38,9 @@ Wallet/
 - The JWT signing key (at least 32 characters) comes from user secrets (`Jwt:Key`), never from appsettings or git. Fail at startup if it is missing or too short.
 - Login failures return the same 401 message whether the email or the password was wrong.
 - No refresh tokens for now.
+- Funding amounts are between 5,000 (₦50) and 100,000,000 (₦1,000,000) kobo inclusive, per request. Keep all limits in one static class `Services/WalletLimits.cs` as named constants.
+- Funding requires an `Idempotency-Key` header. If the key already exists for the same user and amount, return the original result. If it exists for a different user or amount, return 409.
+- No account may go below zero, including `SYSTEM_FLOAT`. Funding fails if the float cannot cover it.
 
 ## Style
 - Controllers contain no business logic and no `DbContext` access.

@@ -16,6 +16,9 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
             DuplicateEmailException => (StatusCodes.Status409Conflict, "Email already registered"),
             DuplicateUsernameException => (StatusCodes.Status409Conflict, "Username already registered"),
             InvalidCredentialsException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            InsufficientSystemFundsException => (StatusCodes.Status503ServiceUnavailable, "Funding unavailable"),
+            IdempotencyKeyConflictException => (StatusCodes.Status409Conflict, "Idempotency key conflict"),
+            AccountNotFoundException => (StatusCodes.Status404NotFound, "Account not found"),
             _ => (0, string.Empty)
         };
 

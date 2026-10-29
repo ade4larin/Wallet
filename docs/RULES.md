@@ -16,8 +16,8 @@ Non-negotiable. If code breaks one, the code is wrong.
 7. Balances change only inside a DB transaction.
 8. Lock both accounts with `SELECT ... FOR UPDATE`, in ascending id order.
 9. Check the balance AFTER locking, inside the transaction.
-10. Every transfer needs an idempotency key (unique DB index). Same key returns the original result.
-11. A user account can never go below zero (service check + DB `CHECK`).
+10. Every transfer and every funding request needs an idempotency key (unique DB index). Same key returns the original result.
+11. No account can ever go below zero, including `SYSTEM_FLOAT` (service check + DB `CHECK`). Funding fails with a clear error if the float cannot cover it..
 12. No self-transfers.
 
 ## Security
@@ -41,7 +41,7 @@ Non-negotiable. If code breaks one, the code is wrong.
 26. Validate every request on the server, whatever the frontend does. Use DataAnnotations on request DTOs (`[Required]`, `[EmailAddress]`, `[StringLength]`, `[RegularExpression]`).
 27. Registration: email must be valid and unique, username 3-20 characters and unique, password at least 8 characters.
 28. Transaction PIN must be exactly 4 digits.
-29. Account numbers must be exactly 10 digits. Transfer amounts must be within the limits of rule 2.
+29. Account numbers must be exactly 10 digits. Transfer and funding amounts must be within the limits of rule 2.
 30. Invalid input returns 400 with clear error messages. Never trust the request, and never return a 500 for bad input.
 
 ## Tests that must pass
