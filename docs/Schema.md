@@ -27,3 +27,4 @@ password_reset_tokens:  id, user_id, token_hash, expires_at, used_at (nullable),
 - Ledger entries are never updated or deleted.
 - Store enums as strings.
 - Index `ledger_entries` on `account_id` and `transaction_id`.
+- `password_reset_tokens.token_hash` has a unique index.

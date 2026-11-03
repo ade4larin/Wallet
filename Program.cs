@@ -19,6 +19,9 @@ builder.Services.AddDbContext<WalletDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IHistoryService, HistoryService>();
+builder.Services.AddScoped<IPinService, PinService>();
+builder.Services.AddScoped<ITransferService, TransferService>();
 builder.Services.AddScoped<IWalletService, WalletService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();

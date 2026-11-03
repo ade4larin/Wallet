@@ -11,8 +11,6 @@ namespace Wallet.Controllers;
 [Route("wallet")]
 public sealed class WalletController(IWalletService walletService) : ControllerBase
 {
-    private const int IdempotencyKeyMaxLength = 100;
-
     [HttpPost("fund")]
     [ProducesResponseType(typeof(FundResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -23,15 +21,9 @@ public sealed class WalletController(IWalletService walletService) : ControllerB
         FundRequest request,
         CancellationToken cancellationToken)
     {
-        var idempotencyKey = Request.Headers["Idempotency-Key"].ToString();
-        if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > IdempotencyKeyMaxLength)
+        if (!Request.TryGetIdempotencyKey(out var idempotencyKey, out var problemDetails))
         {
-            return BadRequest(new ProblemDetails
-            {
-                Status = StatusCodes.Status400BadRequest,
-                Title = "Invalid Idempotency-Key header",
-                Detail = $"The Idempotency-Key header is required and must be at most {IdempotencyKeyMaxLength} characters."
-            });
+            return BadRequest(problemDetails);
         }
 
         var response = await walletService.FundAsync(

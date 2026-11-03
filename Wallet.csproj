@@ -18,4 +18,11 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
   </ItemGroup>
 
+  <ItemGroup>
+  <Compile Remove="Wallet.Tests/**" />
+  <Content Remove="Wallet.Tests/**" />
+  <EmbeddedResource Remove="Wallet.Tests/**" />
+  <None Remove="Wallet.Tests/**" />
+</ItemGroup>
+
 </Project>

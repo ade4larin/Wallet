@@ -9,7 +9,7 @@ Non-negotiable. If code breaks one, the code is wrong.
 ## Ledger
 3. Every money movement is ONE transaction with ledger entries whose debits and credits sum to zero.
 4. Ledger entries are never updated or deleted. Corrections are new transactions (e.g. reversals).
-5. `Account.Balance` is a cache. Ledger entries are the source of truth.
+5. `Account.Balance` is a cache. Ledger entries are the source of truth: transaction history and the reconciliation check are computed from them.
 6. Funding moves money from a `SYSTEM_FLOAT` account to the user. Money is never created from nothing.
 
 ## Safety
@@ -21,11 +21,11 @@ Non-negotiable. If code breaks one, the code is wrong.
 12. No self-transfers.
 
 ## Security
-13. Transaction PIN is separate from the password. Both are hashed.
-14. The PIN locks for 30 minutes after 5 failed attempts. The error message states the remaining time. A successful PIN entry resets the counter.
-15. Password reset uses a one-time token that expires after 10 minutes. Tokens are stored hashed and can be used once. No real emails are sent; in development the token is logged to the console.
+13. Transaction PIN is separate from the password. Both are hashed. Every transfer requires the PIN in the request body.
+14. The PIN locks for 30 minutes after 5 failed attempts. The error message states the remaining time. A successful PIN entry resets the counter. A failed attempt is saved even though the transfer is rejected, so it is recorded in its own database transaction, separate from the money transaction.
+15. Password reset uses a one-time token that expires after 10 minutes. Tokens are stored hashed (SHA-256) and can be used once; using one marks the user's other unused tokens as used. `forgot-password` returns the same response whether or not the email exists. No real emails are sent; in development the token is logged to the console.
 16. Current user id comes from the JWT, never from the request body.
-17. Login verifies the password with BCrypt and sets a signed JWT in an HttpOnly cookie. The token is never returned in the response body and never stored in JavaScript. `POST /auth/logout` clears the cookie. Register, login and logout are the only public endpoints; everything else requires `[Authorize]`.
+17. Login verifies the password with BCrypt and sets a signed JWT in an HttpOnly cookie. The token is never returned in the response body and never stored in JavaScript. `POST /auth/logout` clears the cookie. Register, login, logout, forgot-password and reset-password are the only public endpoints; everything else requires `[Authorize]`.
 18. The token contains the user id as the `sub` claim and expires after 60 minutes. The cookie expires at the same time. The expiry is a named constant.
 21. The cookie is HttpOnly, Secure, SameSite=Strict, Path=/. The token is read only from the cookie, never from the Authorization header. CORS allows only the configured frontend origin, with credentials. Money-moving endpoints require the `Idempotency-Key` header, which also blocks cross-site form posts. No refresh tokens for now.
 

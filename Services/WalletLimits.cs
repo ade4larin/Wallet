@@ -6,4 +6,10 @@ public static class WalletLimits
     public const long MaxTransferKobo = 100_000_000;
     public const long MinFundingKobo = 5_000;
     public const long MaxFundingKobo = 100_000_000;
+    public const int MaxPinAttempts = 5;
+    public const int PinLockoutMinutes = 30;
+    public const int MaxNarrationLength = 100;
+    public const int IdempotencyKeyMaxLength = 100;
+    public const int DefaultPageSize = 20;
+    public const int MaxPageSize = 50;
 }
