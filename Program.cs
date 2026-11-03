@@ -17,6 +17,7 @@ if (string.IsNullOrWhiteSpace(allowedOrigin))
 
 builder.Services.AddDbContext<WalletDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IWalletService, WalletService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();

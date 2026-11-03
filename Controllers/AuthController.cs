@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wallet.Dtos;
-using Wallet.Extensions;
 using Wallet.Services;
 
 namespace Wallet.Controllers;
@@ -45,14 +44,6 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     {
         Response.Cookies.Delete(AuthCookieDefaults.AccessTokenCookieName, CreateCookieOptions());
         return NoContent();
-    }
-
-    // Temporary endpoint for testing JWT authentication; remove after testing.
-    [HttpGet("me")]
-    [Authorize]
-    public ActionResult<int> Me()
-    {
-        return Ok(User.GetUserId());
     }
 
     private static CookieOptions CreateCookieOptions(DateTimeOffset? expires = null)

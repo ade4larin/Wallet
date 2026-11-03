@@ -37,12 +37,8 @@ public sealed class WalletService(WalletDbContext db) : IWalletService
             .AsNoTracking()
             .Where(account => account.Type == AccountType.User && account.UserId == userId)
             .Select(account => new { account.Id })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (accountInfo is null)
-        {
-            throw new AccountNotFoundException();
-        }
-
+            .FirstOrDefaultAsync(cancellationToken) ?? throw new AccountNotFoundException();
+            
         var systemAccountInfo = await db.Accounts
             .AsNoTracking()
             .Where(account => account.Type == AccountType.System)
