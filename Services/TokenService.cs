@@ -3,7 +3,6 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
-using Wallet.Dtos;
 
 namespace Wallet.Services;
 
@@ -27,7 +26,7 @@ public sealed class TokenService : ITokenService
         _signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
     }
 
-    public LoginResponse CreateAccessToken(int userId)
+    public LoginResult CreateAccessToken(int userId)
     {
         var now = DateTimeOffset.UtcNow;
         var expiresAtUtc = now.AddMinutes(TokenExpiryMinutes);
@@ -42,6 +41,6 @@ public sealed class TokenService : ITokenService
             expires: expiresAtUtc.UtcDateTime,
             signingCredentials: _signingCredentials);
 
-        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), expiresAtUtc);
+        return new LoginResult(new JwtSecurityTokenHandler().WriteToken(token), expiresAtUtc);
     }
 }

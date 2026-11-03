@@ -25,11 +25,9 @@ Non-negotiable. If code breaks one, the code is wrong.
 14. The PIN locks for 30 minutes after 5 failed attempts. The error message states the remaining time. A successful PIN entry resets the counter.
 15. Password reset uses a one-time token that expires after 10 minutes. Tokens are stored hashed and can be used once. No real emails are sent; in development the token is logged to the console.
 16. Current user id comes from the JWT, never from the request body.
-17. Login verifies the password with BCrypt and returns a signed JWT access token. Register and login are the only public endpoints; everything else requires `[Authorize]`.
-18. The token contains the user id as the `sub` claim and expires after 60 minutes. The expiry is a named constant.
-19. The signing key is at least 32 characters, stored in user secrets, never in appsettings or git.
-20. Login failures return the same 401 message whether the email or the password was wrong.
-21. No refresh tokens for now.
+17. Login verifies the password with BCrypt and sets a signed JWT in an HttpOnly cookie. The token is never returned in the response body and never stored in JavaScript. `POST /auth/logout` clears the cookie. Register, login and logout are the only public endpoints; everything else requires `[Authorize]`.
+18. The token contains the user id as the `sub` claim and expires after 60 minutes. The cookie expires at the same time. The expiry is a named constant.
+21. The cookie is HttpOnly, Secure, SameSite=Strict, Path=/. The token is read only from the cookie, never from the Authorization header. CORS allows only the configured frontend origin, with credentials. Money-moving endpoints require the `Idempotency-Key` header, which also blocks cross-site form posts. No refresh tokens for now.
 
 ## Code structure
 22. Controllers are thin: validate input, call a service, return the response.

@@ -7,6 +7,13 @@ using Wallet.Middleware;
 using Wallet.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+const string CorsPolicyName = "Frontend";
+
+var allowedOrigin = builder.Configuration["Cors:AllowedOrigin"];
+if (string.IsNullOrWhiteSpace(allowedOrigin))
+{
+    throw new InvalidOperationException("Configuration Cors:AllowedOrigin is required.");
+}
 
 builder.Services.AddDbContext<WalletDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
@@ -16,11 +23,35 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
+builder.Services.AddCors(options =>
+    options.AddPolicy(CorsPolicyName, policy =>
+        policy
+            .WithOrigins(allowedOrigin)
+            .AllowCredentials()
+            .WithHeaders("Content-Type", "Idempotency-Key")
+            .WithMethods("GET", "POST")));
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Cookies[AuthCookieDefaults.AccessTokenCookieName];
+                if (string.IsNullOrEmpty(accessToken))
+                {
+                    context.NoResult();
+                }
+                else
+                {
+                    context.Token = accessToken;
+                }
+
+                return Task.CompletedTask;
+            }
+        };
         var key = builder.Configuration["Jwt:Key"];
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -34,12 +65,8 @@ builder.Services
             ClockSkew = TimeSpan.Zero
         };
     });
-builder.Services.AddAuthorization(options =>
-{
-    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
+
+    builder.Services.AddAuthorization();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -64,6 +91,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors(CorsPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -48,7 +48,7 @@ public sealed class AuthService(WalletDbContext db, ITokenService tokenService) 
         return new RegisterResponse(user.Username, user.Email, account.AccountNumber);
     }
 
-    public async Task<LoginResponse> LoginAsync(
+    public async Task<LoginResult> LoginAsync(
         LoginRequest request,
         CancellationToken cancellationToken)
     {

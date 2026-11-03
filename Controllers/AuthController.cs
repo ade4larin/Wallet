@@ -30,8 +30,21 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         LoginRequest request,
         CancellationToken cancellationToken)
     {
-        var response = await authService.LoginAsync(request, cancellationToken);
-        return Ok(response);
+        var result = await authService.LoginAsync(request, cancellationToken);
+        Response.Cookies.Append(
+            AuthCookieDefaults.AccessTokenCookieName,
+            result.AccessToken,
+            CreateCookieOptions(result.ExpiresAtUtc));
+        return Ok(new LoginResponse(result.ExpiresAtUtc));
+    }
+
+    [HttpPost("logout")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete(AuthCookieDefaults.AccessTokenCookieName, CreateCookieOptions());
+        return NoContent();
     }
 
     // Temporary endpoint for testing JWT authentication; remove after testing.
@@ -40,5 +53,17 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     public ActionResult<int> Me()
     {
         return Ok(User.GetUserId());
+    }
+
+    private static CookieOptions CreateCookieOptions(DateTimeOffset? expires = null)
+    {
+        return new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = "/",
+            Expires = expires
+        };
     }
 }
