@@ -147,6 +147,9 @@ namespace Wallet.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
                     b.HasIndex("UserId");
 
                     b.ToTable("password_reset_tokens", (string)null);

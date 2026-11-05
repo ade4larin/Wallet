@@ -1,13 +1,20 @@
 using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Wallet.Data;
 using Wallet.Dtos;
 using Wallet.Entities;
 using Wallet.Exceptions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Wallet.Services;
 
-public sealed class AuthService(WalletDbContext db, ITokenService tokenService) : IAuthService
+public sealed class AuthService(
+    WalletDbContext db,
+    ITokenService tokenService,
+    IWebHostEnvironment environment,
+    ILogger<AuthService> logger) : IAuthService
 {
     private const int AccountNumberLength = 10;
 
@@ -63,6 +70,72 @@ public sealed class AuthService(WalletDbContext db, ITokenService tokenService) 
         return tokenService.CreateAccessToken(user.Id);
     }
 
+    public async Task ForgotPasswordAsync(string email, CancellationToken cancellationToken)
+    {
+        var user = await db.Users
+            .SingleOrDefaultAsync(candidate => candidate.Email == email, cancellationToken);
+        if (user is null)
+        {
+            return;
+        }
+
+        var token = Convert.ToBase64String(
+                RandomNumberGenerator.GetBytes(WalletLimits.PasswordResetTokenBytes))
+            .TrimEnd('=')
+            .Replace('+', '-')
+            .Replace('/', '_');
+        var now = DateTime.UtcNow;
+        db.PasswordResetTokens.Add(new PasswordResetToken
+        {
+            UserId = user.Id,
+            TokenHash = HashResetToken(token),
+            ExpiresAt = now.AddMinutes(WalletLimits.PasswordResetTokenMinutes),
+            CreatedAt = now
+        });
+        await db.SaveChangesAsync(cancellationToken);
+
+        if (environment.IsDevelopment())
+        {
+            logger.LogInformation(
+                "Development password reset token for user {UserId}: {ResetToken}",
+                user.Id,
+                token);
+        }
+    }
+
+    public async Task ResetPasswordAsync(
+        string token,
+        string newPassword,
+        CancellationToken cancellationToken)
+    {
+        var tokenHash = HashResetToken(token);
+        var now = DateTime.UtcNow;
+        await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        var resetToken = await db.PasswordResetTokens
+            .FromSqlInterpolated(
+                $"SELECT * FROM password_reset_tokens WHERE token_hash = {tokenHash} AND used_at IS NULL AND expires_at > {now} FOR UPDATE")
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidResetTokenException();
+
+        var user = await db.Users
+            .SingleOrDefaultAsync(candidate => candidate.Id == resetToken.UserId, cancellationToken)
+            ?? throw new InvalidResetTokenException();
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        resetToken.UsedAt = now;
+        await db.PasswordResetTokens
+            .Where(otherToken =>
+                otherToken.UserId == user.Id
+                && otherToken.Id != resetToken.Id
+                && otherToken.UsedAt == null)
+            .ExecuteUpdateAsync(
+                updates => updates.SetProperty(otherToken => otherToken.UsedAt, now),
+                cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        await dbTransaction.CommitAsync(cancellationToken);
+    }
+
     private async Task<string> GenerateAvailableAccountNumberAsync(CancellationToken cancellationToken)
     {
         string accountNumber;
@@ -81,5 +154,11 @@ public sealed class AuthService(WalletDbContext db, ITokenService tokenService) 
                    cancellationToken));
 
         return accountNumber;
+    }
+
+    private static string HashResetToken(string token)
+    {
+        var tokenBytes = Encoding.UTF8.GetBytes(token);
+        return Convert.ToHexString(SHA256.HashData(tokenBytes));
     }
 }

@@ -116,6 +116,7 @@ public class WalletDbContext(DbContextOptions<WalletDbContext> options) : DbCont
             entity.Property(token => token.UsedAt).HasColumnName("used_at");
             entity.Property(token => token.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
 
+            entity.HasIndex(token => token.TokenHash).IsUnique();
             entity.HasOne(token => token.User)
                 .WithMany(user => user.PasswordResetTokens)
                 .HasForeignKey(token => token.UserId);

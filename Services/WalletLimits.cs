@@ -12,4 +12,6 @@ public static class WalletLimits
     public const int IdempotencyKeyMaxLength = 100;
     public const int DefaultPageSize = 20;
     public const int MaxPageSize = 50;
+    public const int PasswordResetTokenMinutes = 10;
+    public const int PasswordResetTokenBytes = 32;
 }

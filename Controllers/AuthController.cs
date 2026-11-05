@@ -9,6 +9,9 @@ namespace Wallet.Controllers;
 [Route("auth")]
 public sealed class AuthController(IAuthService authService) : ControllerBase
 {
+    private const string ForgotPasswordResponseMessage =
+        "If an account exists for that email, password reset instructions will be provided.";
+
     [HttpPost("register")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status200OK)]
@@ -44,6 +47,29 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     {
         Response.Cookies.Delete(AuthCookieDefaults.AccessTokenCookieName, CreateCookieOptions());
         return NoContent();
+    }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ForgotPassword(
+        ForgotPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        await authService.ForgotPasswordAsync(request.Email, cancellationToken);
+        return Ok(new { message = ForgotPasswordResponseMessage });
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword(
+        ResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        await authService.ResetPasswordAsync(request.Token, request.NewPassword, cancellationToken);
+        return Ok();
     }
 
     private static CookieOptions CreateCookieOptions(DateTimeOffset? expires = null)

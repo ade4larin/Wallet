@@ -6,7 +6,7 @@ namespace Wallet.Data;
 public static class DbSeeder
 {
     private const string SystemAccountNumber = "0000000000";
-    private const long StartingBalance = 100_000_000_000;
+    public const long StartingBalance = 100_000_000_000;
 
     public static async Task SeedAsync(WalletDbContext db)
     {

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Wallet.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d000e17a779d0b7677ce5e08042bd0b0b03e805a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d80fc5ba779f5d0abb5862f4de3134c9db43594c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Wallet.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Wallet.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
