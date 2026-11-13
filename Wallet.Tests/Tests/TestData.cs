@@ -12,12 +12,13 @@ public static class TestData
         string accountNumber,
         long balance)
     {
+        // Keep concurrency tests fast; production uses BCrypt's default work factor.
         var user = new User
         {
             Username = username,
             Email = $"{username}@example.test",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("TestPassword123!"),
-            PinHash = BCrypt.Net.BCrypt.HashPassword("1234")
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("TestPassword123!", 4),
+            PinHash = BCrypt.Net.BCrypt.HashPassword("1234", 4)
         };
         var account = new Account
         {

@@ -3,6 +3,7 @@ using Wallet.Data;
 using Wallet.Dtos;
 using Wallet.Entities;
 using Wallet.Exceptions;
+using Xunit.Abstractions;
 
 namespace Wallet.Tests.Tests.Concurrency;
 
@@ -12,10 +13,13 @@ public sealed class TransferTests : IAsyncLifetime
     private const long TransferAmount = 50_000;
 
     private readonly DatabaseFixture fixture;
+    private readonly ITestOutputHelper output;
+    private int firstFailureLogged;
 
-    public TransferTests(DatabaseFixture fixture)
+    public TransferTests(DatabaseFixture fixture, ITestOutputHelper output)
     {
         this.fixture = fixture;
+        this.output = output;
     }
 
     public Task InitializeAsync() => fixture.ResetAsync();
@@ -251,6 +255,16 @@ public sealed class TransferTests : IAsyncLifetime
         }
         catch (Exception exception)
         {
+            if (Interlocked.Exchange(ref firstFailureLogged, 1) == 0)
+            {
+                output.WriteLine($"First transfer failure type: {exception.GetType().FullName}");
+                output.WriteLine($"Message: {exception.Message}");
+                if (exception.InnerException is not null)
+                {
+                    output.WriteLine($"Inner exception message: {exception.InnerException.Message}");
+                }
+            }
+
             return new TransferAttempt(null, exception);
         }
     }

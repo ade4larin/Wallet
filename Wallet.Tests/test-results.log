@@ -11,3 +11,20 @@ Failed:
 - OpposingTransfers_AtTheSameTime_DoNotDeadlock: 70 of 100 calls failed with PostgreSQL connection-open timeouts.
 
 Summary: 1 passed, 3 failed. Failures occurred under concurrent load due to PostgreSQL connection timeouts.
+
+Transfer integration test results
+Date: 2026-11-13
+Command: dotnet test Wallet.Tests/Wallet.Tests.csproj --no-build --no-restore --filter "FullyQualifiedName~TransferTests"
+
+Failed:
+- Transfers_100Concurrent_NeverOverdraw: test fixture failed while applying EF migrations.
+- SameIdempotencyKey_SentTenTimesConcurrently_CreatesOneTransaction: test fixture failed while applying EF migrations.
+- OpposingTransfers_AtTheSameTime_DoNotDeadlock: test fixture failed while applying EF migrations.
+- TotalMoney_AfterMixedOperations_IsUnchanged: test fixture failed while applying EF migrations.
+
+First error:
+- Exception type: Npgsql.NpgsqlException
+- Message: The operation has timed out.
+- Inner exception message: The operation has timed out.
+
+Summary: 0 passed, 4 failed. PostgreSQL connection timed out while opening the connection for migration checks in DatabaseFixture.InitializeAsync.

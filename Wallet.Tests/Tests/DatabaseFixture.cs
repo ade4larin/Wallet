@@ -23,6 +23,10 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     public DatabaseFixture()
     {
+        // The concurrency tests start 100 tasks at once. By default the thread pool adds
+        // threads slowly, so tasks sit waiting while database locks stay held.
+        ThreadPool.SetMinThreads(200, 200);
+
         var configuration = new ConfigurationBuilder()
             .AddUserSecrets<DatabaseFixture>()
             .Build();
