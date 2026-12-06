@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Npgsql;
 using Wallet.Data;
 using Wallet.Entities;
+using Wallet.Services;
 
 namespace Wallet.Tests.Tests;
 
@@ -16,7 +17,6 @@ public sealed class DatabaseFixture : IAsyncLifetime
 {
     private const string ExpectedDatabaseName = "wallet_test";
     private const string SystemAccountNumber = "0000000000";
-    public const long SystemStartingBalance = 100_000_000_000;
 
     private readonly string connectionString;
     private readonly DbContextOptions<WalletDbContext> options;
@@ -75,7 +75,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
             UserId = null,
             AccountNumber = SystemAccountNumber,
             Type = AccountType.System,
-            Balance = SystemStartingBalance
+            Balance = WalletLimits.SystemFloatStartingBalanceKobo
         });
         await db.SaveChangesAsync();
     }

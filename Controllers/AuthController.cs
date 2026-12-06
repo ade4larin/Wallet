@@ -12,6 +12,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     private const string ForgotPasswordResponseMessage =
         "If an account exists for that email, password reset instructions will be provided.";
 
+    /// <summary>Register a new wallet user.</summary>
+    /// <remarks>Creates a user and a 10-digit wallet account. The username, email, password, and 4-digit PIN are validated before the account is created.</remarks>
     [HttpPost("register")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status200OK)]
@@ -24,6 +26,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         return Ok(response);
     }
 
+    /// <summary>Log in with email and password.</summary>
+    /// <remarks>On success, sets an HttpOnly access_token cookie containing a JWT that expires after 60 minutes.</remarks>
     [HttpPost("login")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
@@ -40,6 +44,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         return Ok(new LoginResponse(result.ExpiresAtUtc));
     }
 
+    /// <summary>Log out the current wallet session.</summary>
+    /// <remarks>Clears the HttpOnly access_token cookie.</remarks>
     [HttpPost("logout")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -49,6 +55,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Request a password reset token.</summary>
+    /// <remarks>Returns the same response for registered and unregistered emails. In Development, the reset token is logged on the server.</remarks>
     [HttpPost("forgot-password")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -60,6 +68,8 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         return Ok(new { message = ForgotPasswordResponseMessage });
     }
 
+    /// <summary>Reset a password using a one-time token.</summary>
+    /// <remarks>The token expires after 10 minutes and is invalidated after successful use.</remarks>
     [HttpPost("reset-password")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status200OK)]

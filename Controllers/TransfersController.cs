@@ -11,6 +11,8 @@ namespace Wallet.Controllers;
 [Route("transfers")]
 public sealed class TransfersController(ITransferService transferService) : ControllerBase
 {
+    /// <summary>Transfer kobo to another wallet account.</summary>
+    /// <remarks>Requires the sender's 4-digit PIN and a unique Idempotency-Key header. Transfers are limited to 5,000 through 100,000,000 kobo.</remarks>
     [HttpPost]
     [ProducesResponseType(typeof(TransferResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

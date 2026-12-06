@@ -2,6 +2,8 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using Wallet.Infrastructure;
 using Wallet.Data;
 using Wallet.Middleware;
 using Wallet.Services;
@@ -77,6 +79,40 @@ builder.Services
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSwaggerGen(options =>
+{
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        options.IncludeXmlComments(xmlPath);
+    }
+
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Wallet API",
+        Version = "v1",
+        Description = "Simulated peer-to-peer wallet API"
+    });
+    options.OperationFilter<Wallet.Infrastructure.SwaggerExamplesOperationFilter>();
+
+    options.AddSecurityDefinition("access_token", new OpenApiSecurityScheme
+    {
+        Name = AuthCookieDefaults.AccessTokenCookieName,
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Cookie,
+        Description = "JWT access token stored in the HttpOnly access_token cookie."
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            {
+                new OpenApiSecuritySchemeReference("access_token", document, null),
+                new List<string>()
+            }
+        });
+});
 
 var app = builder.Build();
 
@@ -93,6 +129,12 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Wallet API v1");
+        options.RoutePrefix = "swagger";
+    });
 }
 
 app.UseHttpsRedirection();

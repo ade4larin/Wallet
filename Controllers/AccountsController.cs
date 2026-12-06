@@ -12,6 +12,8 @@ namespace Wallet.Controllers;
 [Route("accounts")]
 public sealed class AccountsController(IAccountService accountService) : ControllerBase
 {
+    /// <summary>Get the authenticated user's account.</summary>
+    /// <remarks>Returns the account number, display name, and current balance in kobo.</remarks>
     [HttpGet("me")]
     [ProducesResponseType(typeof(AccountResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -21,6 +23,8 @@ public sealed class AccountsController(IAccountService accountService) : Control
         return Ok(response);
     }
 
+    /// <summary>Look up a wallet account by its 10-digit number.</summary>
+    /// <remarks>Returns only public account details: account number and username.</remarks>
     [HttpGet("lookup/{accountNumber}")]
     [ProducesResponseType(typeof(AccountLookupResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

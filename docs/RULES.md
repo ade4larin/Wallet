@@ -10,7 +10,7 @@ Non-negotiable. If code breaks one, the code is wrong.
 3. Every money movement is ONE transaction with ledger entries whose debits and credits sum to zero.
 4. Ledger entries are never updated or deleted. Corrections are new transactions (e.g. reversals).
 5. `Account.Balance` is a cache. Ledger entries are the source of truth: transaction history and the reconciliation check are computed from them.
-6. Funding moves money from a `SYSTEM_FLOAT` account to the user. Money is never created from nothing.
+6. Funding moves money from a `SYSTEM_FLOAT` account to the user. The system float starts at ₦1 trillion (`100_000_000_000_000` kobo). Money is never created from nothing.
 
 ## Safety
 7. Balances change only inside a DB transaction.

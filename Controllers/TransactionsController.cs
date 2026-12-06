@@ -11,6 +11,8 @@ namespace Wallet.Controllers;
 [Route("transactions")]
 public sealed class TransactionsController(IHistoryService historyService) : ControllerBase
 {
+    /// <summary>Get the authenticated user's transaction history.</summary>
+    /// <remarks>Returns ledger entries owned by the caller, newest first, with database-side pagination.</remarks>
     [HttpGet]
     [ProducesResponseType(typeof(PagedResponse<TransactionHistoryItem>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]

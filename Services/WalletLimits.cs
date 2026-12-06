@@ -2,6 +2,8 @@ namespace Wallet.Services;
 
 public static class WalletLimits
 {
+    // The system float starts at ₦1 trillion, stored as kobo.
+    public const long SystemFloatStartingBalanceKobo = 100_000_000_000_000L;
     public const long MinTransferKobo = 5_000;
     public const long MaxTransferKobo = 100_000_000;
     public const long MinFundingKobo = 5_000;

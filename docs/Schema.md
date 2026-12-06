@@ -28,3 +28,4 @@ password_reset_tokens:  id, user_id, token_hash, expires_at, used_at (nullable),
 - Store enums as strings.
 - Index `ledger_entries` on `account_id` and `transaction_id`.
 - `password_reset_tokens.token_hash` has a unique index.
+- The `SYSTEM_FLOAT` account (`account_number` `0000000000`) starts with ₦1 trillion (`100_000_000_000_000` kobo).

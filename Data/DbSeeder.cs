@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Entities;
+using Wallet.Services;
 
 namespace Wallet.Data;
 
 public static class DbSeeder
 {
     private const string SystemAccountNumber = "0000000000";
-    public const long StartingBalance = 100_000_000_000;
 
     public static async Task SeedAsync(WalletDbContext db)
     {
@@ -21,7 +21,7 @@ public static class DbSeeder
             UserId = null,
             AccountNumber = SystemAccountNumber,
             Type = AccountType.System,
-            Balance = StartingBalance
+            Balance = WalletLimits.SystemFloatStartingBalanceKobo
         });
 
         await db.SaveChangesAsync();

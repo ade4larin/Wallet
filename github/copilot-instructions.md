@@ -41,11 +41,11 @@ Wallet/
 - The cookie is HttpOnly, Secure, SameSite=Strict, Path=/, and expires with the token. Read the token only from the cookie, never from the Authorization header. CORS allows only the origin in `Cors:AllowedOrigin`, with credentials. No refresh tokens for now.
 - Funding amounts are between 5,000 (₦50) and 100,000,000 (₦1,000,000) kobo inclusive, per request. Keep all limits in one static class `Services/WalletLimits.cs` as named constants.
 - Funding requires an `Idempotency-Key` header. If the key already exists for the same user and amount, return the original result. If it exists for a different user or amount, return 409.
-- No account may go below zero, including `SYSTEM_FLOAT`. Funding fails if the float cannot cover it.
+- No account may go below zero, including `SYSTEM_FLOAT`, which starts at ₦1 trillion (`100_000_000_000_000` kobo). Funding fails if the float cannot cover it.
 - Every controller except AuthController must have `[Authorize]` on the class. An endpoint without it is public.
 - Transaction history is read only from the caller's own ledger entries (newest first, AsNoTracking, database-side paging, page size capped by a named constant). For a transfer, show the other party's username and account number only, never email or balance.
 - `forgot-password` always returns the same response whether or not the email exists. Reset tokens are stored as SHA-256 hashes, expire in 10 minutes, and are single-use. Log the raw token only in Development. Register, login, logout, forgot-password and reset-password are the only public endpoints.
-- A reconciliation check verifies debits equal credits per transaction, every balance equals its ledger-derived value, and the total money equals the seeded starting float. It only reads and reports.
+- A reconciliation check verifies debits equal credits per transaction, every balance equals its ledger-derived value, and the total money equals the ₦1 trillion seeded starting float. It only reads and reports.
 
 ## Style
 - Controllers contain no business logic and no `DbContext` access.
